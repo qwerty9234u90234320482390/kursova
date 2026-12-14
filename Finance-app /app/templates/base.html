@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <script>(function(){try{var m=localStorage.getItem("theme")||"auto",d=m==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):m;document.documentElement.dataset.theme=d;document.documentElement.dataset.mode=m}catch(e){}})()</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Фінансовий облік{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('main.dashboard') }}"><span class="logo">◆</span> Ledger<span>Pro</span></a>
+  {% if session.get('user_id') %}
+  <nav>
+    <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}">Огляд</a>
+    <a href="{{ url_for('main.analysis') }}" class="{{ 'active' if request.endpoint == 'main.analysis' }}">Аналіз</a>
+    <a href="{{ url_for('main.records') }}" class="{{ 'active' if request.endpoint == 'main.records' }}">Записи</a>
+    <a href="{{ url_for('main.documents') }}" class="{{ 'active' if request.endpoint == 'main.documents' }}">Документи</a>
+    <a href="{{ url_for('manage.budget') }}" class="{{ 'active' if request.endpoint == 'manage.budget' }}">Бюджет</a>
+    <a href="{{ url_for('manage.recurring_list') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('manage.recurring') }}">Повторювані</a>
+    <a href="{{ url_for('manage.categories') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('manage.categor') }}">Категорії</a>
+    {% if g.role == 'owner' %}<a href="{{ url_for('main.settings') }}" class="{{ 'active' if request.endpoint == 'main.settings' }}">Налаштування</a>
+    <a href="{{ url_for('manage.team') }}" class="{{ 'active' if request.endpoint == 'manage.team' }}">Команда</a>{% endif %}
+  </nav>
+  <button type="button" id="theme-btn" class="ghost theme" title="Тема: авто / світла / темна" aria-label="Перемкнути тему">◐</button>
+  {% if g.businesses %}
+  <form method="post" action="{{ url_for('manage.business_switch') }}" class="bizbox">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="business_id" onchange="this.form.submit()" aria-label="Бізнес">
+      {% for b in g.businesses %}<option value="{{ b.id }}" {{ 'selected' if b.id == g.business_id }}>{{ b.name }} · {{ {'owner':'власник','accountant':'бухгалтер','viewer':'перегляд'}[b.role] }}</option>{% endfor %}
+    </select>
+  </form>{% endif %}
+  <form method="post" action="{{ url_for('auth.logout') }}" class="userbox">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span class="avatar">{{ session['username'][0]|upper }}</span><span class="uname">{{ session['username'] }}</span>
+    <button type="submit" class="ghost">Вийти</button>
+  </form>
+  {% endif %}
+</header>
+<main>
+  {% if request.endpoint not in ('auth.login','auth.register') %}{% for cat, m in get_flashed_messages(with_categories=true) %}<p class="{{ 'ok' if cat == 'ok' else 'error' }}">{{ m }}</p>{% endfor %}{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='ui.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

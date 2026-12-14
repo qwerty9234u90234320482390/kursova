@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Налаштування{% endblock %}
+{% block content %}
+<h1>Налаштування</h1>
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+<form method="post" class="record">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Залишок коштів</h2>
+  <label>Початковий залишок на рахунках (UAH)
+    <input name="opening_cash" inputmode="decimal" value="{{ form.get('opening_cash', opening if opening is not none else 0) }}" required></label>
+  <h2>Квартальний план</h2>
+  <label>Рік <input type="number" name="year" min="2000" max="2100" value="{{ form.get('year', year) }}" required></label>
+  <label>Квартал <input type="number" name="quarter" min="1" max="4" value="{{ form.get('quarter', quarter) }}" required></label>
+  <label>План доходів (UAH) <input name="income_target" inputmode="decimal" value="{{ form.get('income_target', '') }}"></label>
+  <label>План чистого прибутку (UAH) <input name="profit_target" inputmode="decimal" value="{{ form.get('profit_target', '') }}"></label>
+  <button type="submit">Зберегти</button>
+</form>
+{% endblock %}

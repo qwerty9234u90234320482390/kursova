@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Категорії{% endblock %}
+{% block content %}
+<div class="head"><h1>Категорії</h1>{% if g.role in ('owner','accountant') %}<a class="btn" href="{{ url_for('manage.category_new') }}">+ Нова категорія</a>{% endif %}</div>
+<table><thead><tr><th>Назва</th><th>Тип</th><th>Витрати</th><th>Група EBITDA</th><th>Операцій</th><th></th></tr></thead><tbody>
+{% for c in rows %}<tr><td>{{ c.name }}</td><td>{{ 'дохід' if c.kind == 'income' else 'витрата' }}</td>
+<td>{{ {'fixed':'постійні','variable':'змінні'}.get(c.cost_type, '—') }}</td><td>{{ groups[c.group_name] if c.kind == 'expense' else '—' }}</td><td>{{ c.uses }}</td>
+<td>{% if g.role in ('owner','accountant') %}<a href="{{ url_for('manage.category_edit', cid=c.id) }}">змінити</a>
+{% if not c.uses %}<form method="post" action="{{ url_for('manage.category_delete', cid=c.id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost" type="submit">видалити</button></form>{% endif %}{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+{% endblock %}
