@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block title %}Видалення{% endblock %}
-{% block content %}
-<h1>Видалити запис?</h1>
-<p>{{ record.op_date }} — {{ record.amount|money }} — {{ record.description }}</p>
-<form method="post">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Так, видалити</button>
-  <a href="{{ url_for('main.records') }}">Скасувати</a></form>
-{% endblock %}
