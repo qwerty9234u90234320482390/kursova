@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+<form method="post" class="record"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Назва <input name="name" maxlength="100" value="{{ cat.name or '' }}" required></label>
+  <label>Тип <select name="kind" id="kind"><option value="income" {{ 'selected' if cat.kind == 'income' }}>дохід</option>
+    <option value="expense" {{ 'selected' if cat.kind != 'income' }}>витрата</option></select></label>
+  <div id="exp" class="stack">
+  <label>Витрати <select name="cost_type"><option value="fixed" {{ 'selected' if cat.cost_type == 'fixed' }}>постійні</option>
+    <option value="variable" {{ 'selected' if cat.cost_type == 'variable' }}>змінні</option></select></label>
+  <label>Група для EBITDA <select name="group_name">{% for k, v in groups.items() %}<option value="{{ k }}" {{ 'selected' if cat.group_name == k }}>{{ v }}</option>{% endfor %}</select></label></div>
+  <button type="submit">Зберегти</button> <a href="{{ url_for('manage.categories') }}">Скасувати</a>
+</form>
+<script>const k=document.getElementById("kind"),e=document.getElementById("exp");const t=()=>e.style.display=k.value==="expense"?"":"none";k.onchange=t;t();</script>
+{% endblock %}

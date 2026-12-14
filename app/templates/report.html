@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>Звіт для інвесторів</title>
+<style>
+body{font:13px/1.45 Inter,Arial,sans-serif;color:#111;max-width:780px;margin:24px auto;padding:0 16px}
+h1{font-size:22px;margin:0}h2{font-size:14px;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}
+.sub{color:#666;margin:2px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.k{border:1px solid #ddd;border-radius:6px;padding:8px}.k span{display:block;font-size:11px;color:#666;text-transform:uppercase}
+.k b{font-size:17px}table{width:100%;border-collapse:collapse}th,td{padding:4px 6px;border-bottom:1px solid #e3e3e3;text-align:right}
+th:first-child,td:first-child{text-align:left}li{margin:2px 0}button{padding:6px 14px;margin-bottom:10px}
+@media print{button{display:none}body{margin:0}}
+</style></head><body>
+<button type="button" onclick="window.print()">Друк / зберегти як PDF</button>
+<h1>Звіт для інвесторів</h1>
+<p class="sub">Сформовано {{ today }} · валюта: {{ cur }}{% if f.date_from or f.date_to %} · період: {{ f.date_from or '…' }} — {{ f.date_to or '…' }}{% endif %}</p>
+<h2>Ключові висновки</h2><ul>{% for i in insights %}<li>{{ i }}</li>{% endfor %}</ul>
+<h2>Показники</h2>
+<div class="grid">
+  <div class="k"><span>Доходи</span><b>{{ income|money }}</b></div>
+  <div class="k"><span>Витрати</span><b>{{ expense|money }}</b></div>
+  <div class="k"><span>Чистий прибуток</span><b>{{ profit|money }}</b></div>
+  <div class="k"><span>Рентабельність</span><b>{{ margin|pct }}</b></div>
+  <div class="k"><span>EBITDA / маржа</span><b>{{ ebitda|money }} / {{ ebitda_margin|pct }}</b></div>
+  <div class="k"><span>Операційна маржа</span><b>{{ operating_margin|pct }}</b></div>
+  <div class="k"><span>Залишок коштів</span><b>{{ cash|money }}</b></div>
+  <div class="k"><span>Burn rate (міс.)</span><b>{{ burn|money if burn is not none else '—' }}</b></div>
+  <div class="k"><span>Runway</span><b>{{ ('%.1f міс.'|format(runway)) if runway is not none else '—' }}</b></div>
+</div>
+<h2>Динаміка за періодами</h2>
+<table><thead><tr><th>Період</th><th>Доходи</th><th>Витрати</th><th>Прибуток</th><th>Рентабельність</th></tr></thead><tbody>
+{% for r in table %}<tr><td>{{ r.label }}</td><td>{{ r.income|money }}</td><td>{{ r.expense|money }}</td><td>{{ r.profit|money }}</td><td>{{ r.margin|pct }}</td></tr>{% endfor %}
+</tbody></table>
+</body></html>

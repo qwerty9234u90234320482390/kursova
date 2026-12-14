@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+<form method="post" class="record"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Категорія <select name="category_id" required><option value="">— оберіть —</option>
+    {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if rec.category_id|string == c.id|string }}>{{ c.name }} ({{ 'дохід' if c.kind == 'income' else 'витрата' }})</option>{% endfor %}</select></label>
+  <label>Сума (UAH) <input name="amount" inputmode="decimal" value="{{ rec.amount or '' }}" required></label>
+  <label>День місяця (1–31) <input type="number" name="day" min="1" max="31" value="{{ rec.day_of_month or '' }}" required></label>
+  <label>Початок <input type="date" name="start" value="{{ rec.start_date or '' }}" required></label>
+  <label>Завершення (необов’язково) <input type="date" name="end" value="{{ rec.end_date or '' }}"></label>
+  <label>Опис <input name="description" maxlength="255" value="{{ rec.description or '' }}"></label>
+  <p class="hint">Якщо початок у минулому, відсутні операції буде створено автоматично. 31-го в коротких місяцях — останній день місяця.</p>
+  <button type="submit">Зберегти</button> <a href="{{ url_for('manage.recurring_list') }}">Скасувати</a>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Повторювані операції{% endblock %}
+{% block content %}
+<div class="head"><h1>Повторювані операції</h1>{% if g.role in ('owner','accountant') %}<a class="btn" href="{{ url_for('manage.recurring_new') }}">+ Новий шаблон</a>{% endif %}</div>
+<table><thead><tr><th>Категорія</th><th>Сума</th><th>День</th><th>Період</th><th>Наступна</th><th>Опис</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.category }}</td><td>{{ r.amount|money }}</td><td>{{ r.day_of_month }}</td>
+<td>{{ r.start_date }} — {{ r.end_date or '…' }}</td>
+<td>{% if r.active %}{{ nxt(r.start_date, r.day_of_month, r.end_date, today) or '—' }}{% else %}пауза{% endif %}</td><td>{{ r.description }}</td>
+<td>{% if g.role in ('owner','accountant') %}<a href="{{ url_for('manage.recurring_edit', rid=r.id) }}">змінити</a>
+{% for a, t in (('toggle', 'пауза/пуск'), ('delete', 'видалити')) %}<form method="post" action="{{ url_for('manage.recurring_action', rid=r.id, action=a) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost" type="submit">{{ t }}</button></form>{% endfor %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="7">Шаблонів ще немає</td></tr>{% endfor %}</tbody></table>
+<p class="hint">Операції створюються автоматично в день платежу; за 7 днів до нього на «Огляді» з’являється нагадування.</p>
+{% endblock %}

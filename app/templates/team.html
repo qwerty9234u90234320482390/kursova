@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Команда{% endblock %}
+{% block content %}
+<h1>Команда — {{ g.business_name }}</h1>
+<table><thead><tr><th>Логін</th><th>Роль</th><th></th></tr></thead><tbody>
+{% for m in members %}<tr><td>{{ m.username }}</td><td>{{ roles[m.role] }}</td><td>
+<form method="post" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="remove"><input type="hidden" name="user_id" value="{{ m.id }}"><button class="ghost" type="submit">прибрати</button></form></td></tr>{% endfor %}</tbody></table>
+<form method="post" class="record"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Додати учасника</h2><input type="hidden" name="action" value="add">
+  <label>Логін наявного користувача <input name="username" required></label>
+  <label>Роль <select name="role">{% for k, v in roles.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+  <button type="submit">Додати / змінити роль</button></form>
+<form method="post" class="record"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Назва бізнесу</h2><input type="hidden" name="action" value="rename">
+  <input name="name" maxlength="100" value="{{ g.business_name }}" required><button type="submit">Перейменувати</button></form>
+<form method="post" action="{{ url_for('manage.business_new') }}" class="record"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Новий бізнес</h2>
+  <input name="name" maxlength="100" placeholder="Назва" required><button type="submit">Створити</button></form>
+<p class="hint">Власник — повний доступ; бухгалтер — записи, категорії, бюджет, шаблони, надсилання звітів; перегляд — лише читання й експорт.</p>
+{% endblock %}
